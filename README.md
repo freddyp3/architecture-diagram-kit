@@ -6,14 +6,13 @@ mistakes, and exports PNGs.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="examples/web-app/overview-dark.png">
-  <img alt="Example web app: numbered connections with their protocols, a network boundary, and a key" src="examples/web-app/overview.png">
+  <img alt="Example web app" src="examples/web-app/overview.png">
 </picture>
 
-- **Reviewable on its own**: technologies on cards, labelled and numbered connections, sync, async and failure paths,
-  boundaries, copies, key figures, and a key that writes itself.
-- **Interactive**: step through the request with the arrow keys or the buttons, and open a sub-system for its details.
-- **Checked**: `bin/check.sh` finds overlaps, lines across cards, text that doesn't fit and missing labels, so it can run in CI.
-- **Light and dark** themes, a description for screen readers, and no animation for people who switched it off.
+- **Quick to read**: icons, names and arrows. `bin/check.sh` warns when there is too much text.
+- **Interactive**: step through the request with the arrow keys or the buttons, and open a sub-system.
+- **Checked**: overlaps, lines across cards and text that doesn't fit are errors, also in CI.
+- **Precise when asked**: async and failure paths, boundaries, technologies and numbered steps are there for formal reviews.
 
 The accent line traces the request through the system:
 
@@ -61,7 +60,7 @@ Each file has one job. A diagram is `spec + theme + styles + icons + engine`, jo
 | `bin/export-png.sh` | Screenshots a built HTML with headless Chrome | nothing |
 | `bin/check.sh` | Runs the checks and prints the problems | `src/lint.js` |
 | `bin/find-chrome.sh` | Finds Chrome for the other scripts | nothing |
-| `tests/` | Breaks the example once per rule, and steps through the page | everything |
+| `tests/` | Breaks a spec once per rule, and steps through the page | everything |
 | `docs/spec.md` | Reference for the spec format | |
 | `docs/design.md` | The look: principles, layout rules, checklist | |
 | `docs/icons.md` | How to draw and add an icon | |
@@ -89,7 +88,7 @@ After changing anything in `src/` or `themes/`, run the tests, then rebuild the 
 ```bash
 python3 -m unittest discover tests
 bin/build.py examples/web-app/diagram.js -o /tmp/demo.html
-bin/export-png.sh /tmp/demo.html /tmp/demo.png "step=12&u=0.88"
+bin/export-png.sh /tmp/demo.html /tmp/demo.png "step=10&u=0.55"
 bin/export-png.sh /tmp/demo.html /tmp/demo-detail.png "view=jobs&dstep=end"
 ```
 
@@ -107,5 +106,5 @@ built HTML in that repo; the kit itself stays here and is never copied.
 
 ## Note on logos
 
-`src/icons.js` includes the Claude and Gemini marks, which belong to Anthropic and Google. Use them only
-to refer to those products.
+The product logos in `src/icons.js` belong to their owners. Use them only to refer to those products.
+The Redis, PostgreSQL, Celery and Ollama paths are from [Simple Icons](https://simpleicons.org) (CC0).

@@ -8,8 +8,8 @@ const GEOMETRY={
  groupR:20, tile:54, tileR:13, tileGap:77,
  detail:{inputX:155, inputW:230, cardW:280, rowGap:150, midY:450, colsX:320, colsW:900, resultX:1260, resultW:420},
 };
-/* The kinds of connection, with their words in the key. Line styles: .kind-* in diagram.css. */
-const KINDS={sync:'request, waits for the answer', async:'asynchronous', failure:'when something fails'};
+/* The kinds of connection, with their words in the key. The plain line needs none. Line styles: .kind-* in diagram.css. */
+const KINDS={sync:'', async:'async', failure:'on failure'};
 /* 'M10 20H50V90' -> [[10,20],[50,20],[50,90]] */
 function pathPoints(d){const pts=[];let x=0,y=0;
  if(!/^\s*M\s*-?[\d.]+[\s,]+-?[\d.]+(\s*[HV]\s*-?[\d.]+)+\s*$/.test(d))throw new Error(`Bad edge path "${d}". Use M x y, then H x and V y (see docs/spec.md)`);
@@ -33,7 +33,7 @@ function mountDiagram(spec,lib){
   if(count)mk('text',{class:'count',x:x+w-14*s,y:y-h/2+22*s,'text-anchor':'end'},el,'×'+count);
   return el}
  function group(p,g){const el=mk('g',{class:'group'},p);
-  mk('rect',{x:g.x,y:g.y,width:g.w,height:g.h,rx:G.groupR},el);mk('text',{x:g.x+22,y:g.y+29},el,g.label);
+  mk('rect',{x:g.x,y:g.y,width:g.w,height:g.h,rx:G.groupR},el);if(g.label)mk('text',{x:g.x+22,y:g.y+29},el,g.label);
   (g.tiles||[]).forEach((n,i)=>{const x=g.x+60+i*G.tileGap,y=g.y+82,h=G.tile/2;
    mk('rect',{class:'tile gi',x:x-h,y:y-h,width:G.tile,height:G.tile,rx:G.tileR},el);
    mk('g',{class:'gi',transform:`translate(${x} ${y}) scale(1.15)`},el).innerHTML=need(ICONS,n,'icon')});return el}
@@ -75,12 +75,8 @@ function mountDiagram(spec,lib){
    const w=Math.max(v.getComputedTextLength(),l.getComputedTextLength());[v,l].forEach(t=>t.setAttribute('x',right-w));right-=w+38});
   if(spec.legend){let x=m;const y=H-44,used=k=>Object.values(spec.edges||{}).some(e=>(e.kind||'sync')===k);
    const item=(draw,w,words)=>{draw(x);const t=mk('text',{class:'key',x:x+w+10,y:y+5},p,words);x+=w+10+t.getComputedTextLength()+30};
-   for(const k in KINDS)if(used(k))item(x=>{const g=mk('g',{class:'edge key-line kind-'+k},p);mk('path',{class:'line',d:`M${x} ${y}H${x+38}`},g);
-    mk('path',{class:'tip',d:`M${x+44} ${y}l${-G.arrow} ${-G.arrow*.55}v${G.arrow*1.1}z`},g)},44,KINDS[k]);
-   const N=Object.values(spec.nodes||{});
-   if(N.some(n=>n.count))item(x=>{mk('rect',{class:'card behind',x:x+4,y:y-6,width:24,height:15,rx:4},p);mk('rect',{class:'card plain',x,y:y-10,width:24,height:15,rx:4},p)},28,'several copies');
-   if(N.some(n=>n.external))item(x=>mk('g',{class:'node external'},p).appendChild(mk('rect',{class:'card plain',x,y:y-8,width:26,height:16,rx:4},p)),26,'outside our control');
-   if(Object.keys(spec.boundaries||{}).length)item(x=>mk('rect',{x,y:y-8,width:26,height:16,rx:4},mk('g',{class:'boundary'},p)),26,'boundary')}
+   for(const k in KINDS)if(KINDS[k]&&used(k))item(x=>{const g=mk('g',{class:'edge key-line kind-'+k},p);mk('path',{class:'line',d:`M${x} ${y}H${x+38}`},g);
+    mk('path',{class:'tip',d:`M${x+44} ${y}l${-G.arrow} ${-G.arrow*.55}v${G.arrow*1.1}z`},g)},44,KINDS[k]);}
   if(spec.meta)mk('text',{class:'key',x:W-m,y:H-39,'text-anchor':'end'},p,spec.meta)}
  const dot=p=>mk('circle',{class:'dot',r:7,opacity:0},p);
 
@@ -104,7 +100,7 @@ function mountDiagram(spec,lib){
   const dur=calm?1:ph[2]*1000,t0=performance.now();
   (function tick(now){const u=Math.min((now-t0)/dur,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;render(S,i,e);
    if(u<1)raf=requestAnimationFrame(tick);else{const nx=S.seq[i+1];if(nx&&nx[0]==='h')S.cur=i+1;render(S,S.cur)}})(t0)}
- const clampStep=(v,S)=>v==='end'?S.seq.length-1:Math.max(-1,Math.min(+v,S.seq.length-1));
+ const clampStep=(v,S)=>v==='done'?S.seq.length:v==='end'?S.seq.length-1:Math.max(-1,Math.min(+v,S.seq.length-1));
 
  /* --- detail page: input card -> rows of step cards -> result pill, laid out automatically --- */
  function open(id){const d=spec.details&&spec.details[id];if(!d)return;const T=G.detail;cancelAnimationFrame(raf);det.innerHTML='';
@@ -154,7 +150,7 @@ function mountDiagram(spec,lib){
  /* The same story in words, for screen readers. */
  function describe(){const name=id=>(spec.nodes[id]||(spec.groups||{})[id]).label;topS.setAttribute('role','img');
   topS.setAttribute('aria-label',[spec.title,spec.subtitle].filter(Boolean).join('. '));
-  const story=(spec.steps||[]).filter(s=>s.at||s.along).map(s=>s.at?s.at.map(name).join(', '):s.along.map(k=>spec.edges[k].label).filter(Boolean).join(', ')).filter(Boolean);
+  const story=(spec.steps||[]).filter(s=>s.at||s.along).map(s=>s.at?s.at.map(name).filter(Boolean).join(', '):s.along.map(k=>spec.edges[k].label).filter(Boolean).join(', ')).filter(Boolean);
   topS.prepend(mk('desc',{},topS,story.join(' > ')))}
  /* Buttons for mouse and touch. Left out when the URL asks for a state, so exports show the drawing only. */
  function controls(){const bar=document.createElement('nav');bar.className='controls';

@@ -20,7 +20,7 @@ There are two kinds, both plain SVG markup strings:
 - **One colour per icon**, from the palette in `docs/design.md`. Opacity steps of the same colour are fine.
 - It must be readable at 28 px. If it needs explaining, choose a simpler metaphor.
 - For a real product, use its official single-colour logo, never a redrawn approximation. Most logo
-  paths are drawn on a 24 x 24 grid; wrap them so they fit:
+  paths, such as those of [Simple Icons](https://simpleicons.org), are drawn on a 24 x 24 grid; wrap them so they fit:
   `<g transform="translate(-14 -14) scale(1.1667)"><path fill="#..." d="..."/></g>`
 
 ## Examples

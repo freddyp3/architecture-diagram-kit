@@ -1,5 +1,6 @@
 /* Layout and spec checks, run by bin/check.sh in a real browser, so that text is measured and not guessed.
-   problems(spec, page) -> ["error: ...", "warning: ..."]. An error makes the drawing wrong or misleading; a warning makes it say less. */
+   problems(spec, page) -> ["error: ...", "warning: ..."]. An error makes the drawing wrong or misleading; a warning makes it harder to read. */
+const MOST={label:3, words:30, boxes:10};
 const FIELDS={
  spec:['title','subtitle','meta','facts','legend','numbers','canvas','card','nodes','groups','boundaries','edges','steps','details','icons','glyphs'],
  nodes:['label','tech','count','external','icon','x','y','w','h','scale'], groups:['label','x','y','w','h','tiles'],
@@ -49,12 +50,15 @@ function problems(spec,{topL,nodes:E,links:L,geometry:G}){
 
  const steps=spec.steps||[],seen=new Set(steps.flatMap(s=>s.at||[])),drawn=new Set(steps.flatMap(s=>s.along||[])),opened=new Set(steps.map(s=>s.open));
  for(const k in N)if(!seen.has(k))warn(`card "${k}" is never reached by a step`);
- for(const k in edges){if(!drawn.has(k))warn(`edge "${k}" is never traced by a step`);if(!edges[k].label)warn(`edge "${k}" has no label: say what it does`);
-  if(!edges[k].tech)warn(`edge "${k}" has no tech: name the protocol or format`)}
- for(const k in N)if(!N[k].tech)warn(`card "${k}" has no tech: name what it's built with, or what it is`);
+ for(const k in edges)if(!drawn.has(k))warn(`edge "${k}" is never traced by a step`);
+ /* Too much to read */
+ const words=t=>(t||'').split(/[\s·]+/).filter(Boolean).length,long=(what,t)=>{if(words(t)>MOST.label)warn(`${what}: "${t}" is long, use ${MOST.label} words or fewer`)};
+ for(const kind of ['nodes','groups','edges'])for(const [k,o] of Object.entries(spec[kind]||{})){long(`${kind}.${k}`,o.label);
+  if(o.tech&&o.label&&o.label.toLowerCase().includes(o.tech.toLowerCase()))warn(`${kind}.${k}: "${o.tech}" says the same as "${o.label}"`)}
+ const total=[...topL.querySelectorAll('text')].reduce((n,t)=>n+words(t.textContent),0),boxes=ids.length;
+ if(total>MOST.words)warn(`${total} words on the drawing, aim for ${MOST.words} or fewer: cut what a reader would guess anyway`);
+ if(boxes>MOST.boxes)warn(`${boxes} cards and groups, aim for ${MOST.boxes} or fewer: move some to a detail page`);
  for(const k in spec.details||{})if(!(k in groups))err(`details.${k} has no group with that id`);else if(!opened.has(k))warn(`the detail page "${k}" is only opened by a click`);
- if(!spec.subtitle)warn('no subtitle: say in one line what the system does');
- if(!spec.legend)warn('no legend: a reader has to guess what the line styles mean');
  return out;
 }
 function reportProblems(spec,page){const p=document.createElement('pre');p.id='diagram-check';p.className='error';

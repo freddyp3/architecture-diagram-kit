@@ -5,12 +5,11 @@ positions, and nothing about colours or styling.
 
 ```js
 const DIAGRAM={
- title:'Project name', subtitle:'What it does, in one line', meta:'v1.2 · May 2026',
- facts:[{value:'200 ms', label:'p95 response time'}],
- legend:true, numbers:true,
+ title:'Project name',
  canvas:[1720,900], card:{w:310,h:74},   // optional sizing, defaults shown
- nodes:{...}, groups:{...}, boundaries:{...}, edges:{...}, steps:[...], details:{...},
+ nodes:{...}, groups:{...}, edges:{...}, steps:[...], details:{...},
  icons:{...}, glyphs:{...},   // optional
+ // for formal reviews only: subtitle, meta, facts, legend, numbers, boundaries
 };
 ```
 
@@ -32,18 +31,18 @@ Detail pages are laid out automatically on their own 1720 x 900 canvas, whatever
 
 ## `title`, `subtitle`, `facts`, `legend`, `numbers`, `meta`: the frame
 
-Everything a reader needs when the PNG stands on its own.
+Leave these out, except `title`, unless the picture has to stand on its own in a formal review (`docs/design.md`, "Say less").
 
 | Field | Meaning |
 |---|---|
 | `title` | browser tab, and back link on detail pages. With a `subtitle` it is also drawn at the top left |
 | `subtitle` | what the system does, in one line |
 | `facts` | up to 4 `{value, label}` pairs at the top right: measured numbers or targets. Say which one it is |
-| `legend` | `true` draws a key along the bottom. It lists only what this diagram uses |
+| `legend` | `true` draws a key along the bottom, for the line styles this diagram uses |
 | `numbers` | `true` numbers the connections in the order in which `steps` first traces them. One that is just a path gets no number |
 | `meta` | version, date or owner, at the bottom right |
 
-Keep the top 130 and the bottom 80 of the canvas free for them.
+They need the top 130 and the bottom 80 of the canvas.
 
 ## `nodes`: cards
 
@@ -55,7 +54,7 @@ nodes:{ api:{label:'API', icon:'server', x:860, y:330} }
 |---|---|
 | key (`api`) | id used by `steps` |
 | `label` | text on the card, 1-3 words |
-| `tech` | second line: what it is built with (`Python, FastAPI`) |
+| `tech` | second line. Rarely needed: `PostgreSQL` as the label says it already |
 | `count` | number of copies that run side by side: draws a stack and `×3` |
 | `external` | `true` for a system that isn't yours: a grey card |
 | `icon` | icon name (see `examples/icons.png`); omit for a centred text-only card |
@@ -97,23 +96,22 @@ corner. Leave the top 45 for its caption. A boundary isn't part of the story, so
 
 ```js
 edges:{
- ask:  {d:'M310 330H530', label:'places an order', tech:'HTTPS'},
- queue:{d:'M1045 374V600', label:'queues the slow work', tech:'AMQP', kind:'async'},
+ ask:  'M290 137H350',
+ retry:{d:'M1045 130V70H465V130', label:'after a crash', kind:'failure'},
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `d` | the path, see below |
-| `label` | what it does, as a verb: `saves the order` |
-| `tech` | the protocol or format: `HTTPS`, `SQL`, `AMQP` |
+| `d` | the path, see below. A connector that is only a path needs no object |
+| `label` | only what the reader can't guess: `if unsure`, `after a crash` |
+| `tech` | second line: a protocol, if the review is about protocols |
 | `kind` | `sync` (default, solid: waits for the answer), `async` (dashed) or `failure` (dotted red: used when something fails) |
 | `both` | `true` for an arrowhead at each end |
 | `at` | place of the label on the longest stretch, 0 to 1 (default 0.5) |
 | `lx`, `ly` | centre of the label, if `at` isn't enough |
 
-A connector can also be just its path, `ask:'M660 330H705'`, without a label. A label with a number needs
-about `40 + 7.5 per character`, so leave 130 or more between cards.
+A label needs about `12 + 7.5 per character`.
 
 Each `d` is an SVG path using only `M` (start), `H` (horizontal to x) and `V` (vertical to y).
 Draw it **in the direction the flow travels**: the accent line animates from the path's start to its end.
@@ -159,7 +157,8 @@ For checking a state or exporting it.
 
 | Parameter | Meaning |
 |---|---|
-| `?step=N`, `?step=end` | overview at step N (index into `steps`) |
+| `?step=N`, `?step=end` | overview at step N (index into `steps`), or the last one |
+| `?step=done` | everything drawn and nothing lit: the still picture for a README |
 | `&u=0.5` | with an `along` step: line half drawn |
 | `?view=<groupId>` | open that detail page |
 | `&dstep=N`, `&dstep=end` | detail page at step N |
@@ -171,7 +170,7 @@ Without parameters the page has step buttons, for mouse and touch.
 
 `bin/check.sh diagram.js` draws the spec in headless Chrome and measures it. **Errors** (exit code 1): unknown ids and
 fields, overlaps, lines across cards, lines that end in the air, text that doesn't fit, labels that cover something.
-**Warnings**: a missing label, technology, subtitle or key, and cards and lines that no step reaches. `--strict` makes
-warnings fail too.
+**Warnings**: too much to read (long labels, words that repeat each other, over 30 words or 10 boxes), and cards and lines
+that no step reaches. `--strict` makes warnings fail too.
 
 A wrong id or icon name shows "Diagram spec error" on the page with the bad name and the valid ones.

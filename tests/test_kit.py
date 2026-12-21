@@ -1,6 +1,6 @@
 """Builds specs and runs them in headless Chrome. No packages needed: python3 -m unittest discover tests
 
-Every rule of the checker is tested by breaking the example in one place and looking for the message.
+Every rule of the checker is tested by breaking tests/every-feature.js in one place and looking for the message.
 """
 import re
 import subprocess
@@ -12,8 +12,9 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 EXAMPLE = (KIT / "examples/web-app/diagram.js").read_text()
+FULL = (KIT / "tests/every-feature.js").read_text()  # the spec that the tests break
 
-# what is broken: (text in the example, its replacement, the message)
+# what is broken: (text in the spec, its replacement, the message)
 BROKEN = {
     "unknown icon": ("icon:'window'", "icon:'windw'", 'error: Unknown icon "windw"'),
     "unknown node in a step": ("{at:['web']}", "{at:['wbe']}", 'error: Unknown node or group "wbe"'),
@@ -30,8 +31,9 @@ BROKEN = {
     "long line text": ("label:'sends it'", "label:'sends the whole order over'", 'error: the label of edge "call" covers'),
     "label off the canvas": ("lx:1246", "lx:1690", 'error: the label of edge "data" is partly outside'),
     "step missing": ("{along:['notify'],dur:1},", "", 'warning: edge "notify" is never traced'),
-    "no protocol": ("tech:'REST, JSON'", "", 'warning: edge "call" has no tech'),
-    "no key": ("legend:true,", "", "warning: no legend"),
+    "long label": ("label:'saves it'", "label:'saves it all now'", 'warning: edges.data: "saves it all now" is long'),
+    "says it twice": ("tech:'React'", "tech:'app'", 'warning: nodes.web: "app" says the same as "Web app"'),
+    "too many words": ("legend:true,", "legend:true,", "words on the drawing, aim for"),
 }
 
 
@@ -66,8 +68,8 @@ class Checker(unittest.TestCase):
     def test_every_rule_reports_its_problem(self):
         def broken(case):
             old, new, _ = case
-            self.assertIn(old, EXAMPLE)
-            return check(EXAMPLE.replace(old, new, 1))
+            self.assertIn(old, FULL)
+            return check(FULL.replace(old, new, 1))
 
         with ThreadPoolExecutor(4) as pool:
             results = list(pool.map(broken, BROKEN.values()))
@@ -77,7 +79,7 @@ class Checker(unittest.TestCase):
                 self.assertEqual(code, int("error: " in message or "error: " in out), out)
 
     def test_warnings_only_count_when_strict(self):
-        spec = EXAMPLE.replace("legend:true,", "")
+        spec = EXAMPLE.replace("label:'receipt'", "label:'a receipt for the order'")
         self.assertEqual((check(spec)[0], check(spec, "--strict")[0]), (0, 1))
 
 
@@ -98,13 +100,13 @@ class Page(unittest.TestCase):
 
     def test_the_story_is_there_for_screen_readers(self):
         out = dom(self.example)
-        self.assertRegex(out, r'role="img" aria-label="Example web app\. Takes orders')
-        self.assertRegex(out, r"<desc>User &gt; places an order &gt; Web app")
+        self.assertRegex(out, r'role="img" aria-label="Example web app"')
+        self.assertRegex(out, r"<desc>User &gt; Web app &gt; API")
 
     def test_numbers_have_no_gap_for_a_connector_without_a_label(self):
         with tempfile.TemporaryDirectory() as folder:
             spec = Path(folder) / "diagram.js"
-            spec.write_text(re.sub(r"call:\s+\{.*\},", "call:'M780 330H920',", EXAMPLE))
+            spec.write_text(re.sub(r"call:\s+\{.*\},", "call:'M780 330H920',", FULL))
             self.assertEqual(re.findall(r'class="bnum"[^>]*>(\d+)<', dom(spec)), list("123456"))
 
     def test_a_spec_from_before_version_2_still_works(self):

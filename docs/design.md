@@ -8,28 +8,24 @@ Reference images: `examples/web-app/flow.png` (mid-flow), `overview.png` (finish
 ## The feel
 
 Calm, friendly, product-page quality: a diagram from a well-designed SaaS landing page, not an
-engineering whiteboard and not a UML tool. But an engineer must be able to review it: the finished PNG
-answers the questions below without the animation and without you next to it.
+engineering whiteboard and not a UML tool.
 
-## What a systems diagram must say
+## Say less
 
-In the spirit of the [C4 model](https://c4model.com).
+A reader should get the picture in five seconds. So the default is a card with an icon and a name, and an
+arrow. **Every other word has to earn its place**: add it only if the reader would otherwise get something wrong.
 
-| Question | Answered by |
-|---|---|
-| What is this, and which version? | `title`, `subtitle`, `meta` |
-| What is each box, and what is it built with? | `label`, `tech` |
-| Who calls whom, for what, and how? | arrowheads, edge `label` and `tech` |
-| In what order? | `numbers` |
-| Who waits, and who doesn't? | `kind`: solid or dashed |
-| What happens when something breaks? | `kind:'failure'` |
-| What is ours, and where does the network end? | `boundaries`, `external` |
-| What runs more than once? | `count` |
-| How fast, how big, how reliable? | `facts` |
-| What do the shapes mean? | `legend` |
+- **Name the thing, once.** "PostgreSQL" with its logo, not "Database" with "PostgreSQL" under it.
+- **Label an arrow only when it surprises**: a condition ("if unsure"), an exception ("after a crash"). Never
+  "sends data", "saves it" or a protocol that anyone would guess. Most arrows have no label.
+- **No title, subtitle, version or numbers** when the page around the picture says it already. A README does.
+- **No key** when a label on the line explains it ("after a crash" on the dotted line).
+- **Leave parts out.** Two arrows that tell the same story are one arrow. Details go on a detail page.
+- **Official logos** for real products, so that the name is almost redundant (`docs/icons.md`).
 
-Never invent an answer. Take technologies, protocols and copies from the code and its configuration, and
-facts from a measurement or a stated target. Leave out what you can't find.
+For a formal review, where the drawing travels without its page, the spec can say more: `subtitle`, `tech`,
+`numbers`, `legend`, `boundaries`, `count`, `external`, `facts`. Use one because somebody asked that question,
+not because the field exists. What you add must come from the project, never from a guess.
 
 ## Principles
 
@@ -39,8 +35,7 @@ facts from a measurement or a stated target. Leave out what you can't find.
 3. **Colour lives in the icons.** Canvas, cards and lines are neutral; each icon is a small flat shape
    in one saturated colour. That contrast keeps it lively without being busy.
 4. **Plain words.** Labels are 1-3 words. Title case for things ("Web app"), lowercase for group
-   captions and results ("background jobs"). Labels on lines are 1-4 words and start with a verb
-   ("saves the order"). No paragraphs.
+   captions and results ("background jobs"). A label on a line, if it needs one, is 1-3 words.
 5. **Soft, not flat.** Rounded corners, hairline borders, a faint shadow. The active card lifts
    slightly and glows in the accent colour.
 6. **Progressive disclosure.** The overview shows who talks to whom. How a sub-system works goes on its
@@ -69,7 +64,7 @@ neutrals and keeps the accent.
 - Centre the whole drawing, with the left and right margins equal and the top and bottom margins equal.
 - Lines are horizontal or vertical only, with one or two bends. If a line needs more, move a card.
 - Lines never pass under a card. Lines leaving the same side of a card are at least 60 apart.
-- Leave 130 or more between cards that a labelled line connects.
+- Cards joined by a plain arrow are 40-60 apart. A label needs more room: put it on a vertical line.
 - A boundary keeps 30 or more around what's inside it, and never cuts through a card.
 - Label too long? Shorten it first. If it is already as plain as it can be, widen the cards.
 
@@ -101,8 +96,8 @@ looks good for its own content, using `canvas` and `card` in the spec.
 ## Checklist before delivering
 
 - [ ] `bin/check.sh --strict` finds nothing.
-- [ ] Every question under "What a systems diagram must say" has an answer, or you left it out on purpose.
-- [ ] Every technology, protocol, number of copies and fact comes from the project, not from a guess.
+- [ ] Cover each word in turn: if the picture still says the same, delete the word.
+- [ ] Real products have their official logo, and everything drawn is true of the project.
 - [ ] The steps tell the story start to finish and end back at the start, or at the output.
 - [ ] Finished-flow PNG (`step=end`): nothing overlaps, no line crosses a card, margins are even.
 - [ ] Sizing suits this diagram: the drawing fills the canvas without crowding it, labels are readable
