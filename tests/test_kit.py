@@ -101,6 +101,12 @@ class Page(unittest.TestCase):
         self.assertRegex(out, r'role="img" aria-label="Example web app\. Takes orders')
         self.assertRegex(out, r"<desc>User &gt; places an order &gt; Web app")
 
+    def test_numbers_have_no_gap_for_a_connector_without_a_label(self):
+        with tempfile.TemporaryDirectory() as folder:
+            spec = Path(folder) / "diagram.js"
+            spec.write_text(re.sub(r"call:\s+\{.*\},", "call:'M780 330H920',", EXAMPLE))
+            self.assertEqual(re.findall(r'class="bnum"[^>]*>(\d+)<', dom(spec)), list("123456"))
+
     def test_a_spec_from_before_version_2_still_works(self):
         old = """const DIAGRAM={title:'Old',nodes:{a:{label:'A',icon:'user',x:300,y:300},b:{label:'B',icon:'server',x:700,y:300}},groups:{},
           edges:{go:'M455 300H545'},steps:[{at:['a']},{along:['go'],dur:.5},{at:['b']}],details:{}};"""

@@ -40,7 +40,7 @@ Everything a reader needs when the PNG stands on its own.
 | `subtitle` | what the system does, in one line |
 | `facts` | up to 4 `{value, label}` pairs at the top right: measured numbers or targets. Say which one it is |
 | `legend` | `true` draws a key along the bottom. It lists only what this diagram uses |
-| `numbers` | `true` numbers the connections in the order in which `steps` first traces them |
+| `numbers` | `true` numbers the connections in the order in which `steps` first traces them. One that is just a path gets no number |
 | `meta` | version, date or owner, at the bottom right |
 
 Keep the top 130 and the bottom 80 of the canvas free for them.

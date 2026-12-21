@@ -132,7 +132,7 @@ function mountDiagram(spec,lib){
  for(const k in spec.boundaries||{})boundary(topL,spec.boundaries[k]);
  for(const k in spec.groups||{}){E[k]=group(topL,spec.groups[k]);
   if(spec.details&&spec.details[k]){E[k].classList.add('click');E[k].onclick=()=>open(k)}}
- const lineLayer=mk('g',{},topL),dotLayer=mk('g',{},topL),labelLayer=mk('g',{},topL),order=[...new Set((spec.steps||[]).flatMap(s=>s.along||[]))];
+ const lineLayer=mk('g',{},topL),dotLayer=mk('g',{},topL),labelLayer=mk('g',{},topL),order=[...new Set((spec.steps||[]).flatMap(s=>s.along||[]))].filter(k=>typeof (spec.edges[k]||'')!=='string');
  for(const k in spec.edges){const e=spec.edges[k];L[k]=link(lineLayer,e);
   if(typeof e!=='string')edgeLabel(labelLayer,L[k],e,spec.numbers&&order.includes(k)?order.indexOf(k)+1:0)}
  for(const k in spec.nodes){const n=spec.nodes[k];E[k]=card(topL,{...spec.card,...n,cx:n.x})}
