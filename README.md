@@ -1,9 +1,23 @@
 # Architecture Diagram Kit
 
 A small kit for making clean, interactive architecture diagrams. You describe a system in one spec
-file; the kit builds a single self-contained HTML page (no server, no dependencies) and can export PNGs.
+file; the kit builds a single self-contained HTML page (no server, no dependencies), checks the drawing for
+mistakes, and exports PNGs.
 
-![A diagram mid-flow: the accent line traces the request through the system](examples/web-app/flow.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/web-app/overview-dark.png">
+  <img alt="Example web app: numbered connections with their protocols, a network boundary, and a key" src="examples/web-app/overview.png">
+</picture>
+
+- **Reviewable on its own**: technologies on cards, labelled and numbered connections, sync, async and failure paths,
+  boundaries, copies, key figures, and a key that writes itself.
+- **Interactive**: step through the request with the arrow keys or the buttons, and open a sub-system for its details.
+- **Checked**: `bin/check.sh` finds overlaps, lines across cards, text that doesn't fit and missing labels, so it can run in CI.
+- **Light and dark** themes, a description for screen readers, and no animation for people who switched it off.
+
+The accent line traces the request through the system:
+
+![A diagram mid-flow](examples/web-app/flow.png)
 
 Sub-systems open their own page:
 
@@ -13,13 +27,14 @@ It is also an agent skill.
 
 ## Quick start
 
-Requires Python 3 for building, and Chrome or Chromium for PNG export.
+Requires Python 3 for building, and Chrome or Chromium for checking and PNG export.
 
 ```bash
 cp starter/diagram.js ~/my-project/docs/architecture.diagram.js    # 1. copy the starter spec
 #                                                                    2. edit it (docs/spec.md)
 bin/build.py ~/my-project/docs/architecture.diagram.js              # 3. build -> architecture.diagram.html
-bin/export-png.sh ~/my-project/docs/architecture.diagram.html       # 4. optional PNG
+bin/check.sh ~/my-project/docs/architecture.diagram.js              # 4. check it
+bin/export-png.sh ~/my-project/docs/architecture.diagram.html       # 5. optional PNG
 ```
 
 Open the HTML in a browser. Right arrow / Space steps forward, Left steps back, Esc leaves a detail page.
@@ -38,10 +53,15 @@ Each file has one job. A diagram is `spec + theme + styles + icons + engine`, jo
 | `src/diagram.css` | How components look (cards, lines, groups, pills), using tokens only | token names |
 | `src/icons.js` | The icon library | nothing |
 | `src/engine.js` | Draws a spec and runs the step-through interaction; holds default shape sizes (`GEOMETRY`) | spec format, CSS class names |
+| `themes/dark.css` | Dark theme | token names |
+| `src/lint.js` | The checks: measures the drawing in the browser | spec format, CSS class names |
 | `src/gallery.js` | The icon gallery page | icon library |
 | `src/shell.html` | Page skeleton the build fills in | nothing |
 | `bin/build.py` | Joins the pieces into one HTML file | file layout |
 | `bin/export-png.sh` | Screenshots a built HTML with headless Chrome | nothing |
+| `bin/check.sh` | Runs the checks and prints the problems | `src/lint.js` |
+| `bin/find-chrome.sh` | Finds Chrome for the other scripts | nothing |
+| `tests/` | Breaks the example once per rule, and steps through the page | everything |
 | `docs/spec.md` | Reference for the spec format | |
 | `docs/design.md` | The look: principles, layout rules, checklist | |
 | `docs/icons.md` | How to draw and add an icon | |
@@ -64,11 +84,12 @@ Each file has one job. A diagram is `spec + theme + styles + icons + engine`, jo
 | Change keyboard behaviour or animation | `src/engine.js` |
 | Change the design guidance agents follow | `docs/design.md` |
 
-After changing anything in `src/` or `themes/`, rebuild the example and look at it to check nothing broke:
+After changing anything in `src/` or `themes/`, run the tests, then rebuild the example and look at it:
 
 ```bash
+python3 -m unittest discover tests
 bin/build.py examples/web-app/diagram.js -o /tmp/demo.html
-bin/export-png.sh /tmp/demo.html /tmp/demo.png "step=12&u=0.55"
+bin/export-png.sh /tmp/demo.html /tmp/demo.png "step=12&u=0.88"
 bin/export-png.sh /tmp/demo.html /tmp/demo-detail.png "view=jobs&dstep=end"
 ```
 

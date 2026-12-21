@@ -8,6 +8,10 @@
   --line:#dde1ea;          /* connector before the flow reaches it */
   --ink:#1a2238;           /* text */
   --muted:#a3abbd;         /* text of items the flow has not reached yet */
+  --ink-2:#566079;         /* second line on cards, labels on lines, key */
+  --boundary:#a9b2c6;      /* dashed boundary around a network or an account */
+  --external:#eef0f5;      /* card of a system that isn't ours */
+  --external-border:#d3d8e4;
   --dim-fill:#fbfbfd;      /* fill of items the flow has not reached yet */
   --dim-mark:#d5d9e3;      /* result-pill circle before the flow reaches it */
   --shadow:#1a2238;        /* card shadow colour (drawn at 8% opacity) */
@@ -19,6 +23,11 @@
   --accent-text:#c2410c;   /* group caption */
   --accent-ink:#9a3412;    /* result-pill text */
   --tile-border:#fde3c8;   /* icon tile border */
+
+  --icon-dark:#334155;     /* the darkest icon colour, lighter in a dark theme */
+
+  /* Only for connections that are used when something fails */
+  --fail:#e11d48;
 
   /* Type */
   --font:-apple-system,'SF Pro Display','Helvetica Neue',Inter,system-ui,sans-serif;

@@ -18,9 +18,11 @@ You write one small spec file describing the system. The kit turns it into an in
 ## Workflow
 
 1. **Understand the system.** Read the project's README and entry points. Write the request flow as a
-   numbered story ("user uploads a draft, the API calls the model, ..."). More than about 10 beats means
+   numbered story ("user uploads a draft, the API calls the model, ..."). Note for every part what it is
+   built with and how many copies run, and for every connection its protocol, whether the caller waits, and
+   what happens if it fails. Take these from the code and its configuration, never from a guess. More than about 10 beats means
    too much detail for the overview: move it into a detail page.
-2. **Read the look.** Open `<kit>/examples/web-app/flow.png` and `detail.png`, then
+2. **Read the look.** Open `<kit>/examples/web-app/overview.png` and `detail.png`, then
    `<kit>/docs/design.md`. Match that feel.
 3. **Plan the sizes.** The example's canvas, card and gap sizes fit that example; they are not rules.
    From your story, decide the card count and arrangement, then choose the canvas size and shape, the
@@ -29,7 +31,13 @@ You write one small spec file describing the system. The kit turns it into an in
 4. **Write the spec.** Copy `<kit>/starter/diagram.js` into the project (e.g. `docs/architecture.diagram.js`)
    and fill it in following `<kit>/docs/spec.md`. `<kit>/examples/web-app/diagram.js` is a full example.
    Icon names: `<kit>/examples/icons.png`. Need one that is missing? `<kit>/docs/icons.md`.
-5. **Build.** `python3 <kit>/bin/build.py docs/architecture.diagram.js -o docs/architecture.html`
+   Fill in `subtitle`, `tech`, edge `label` and `tech`, `legend` and `numbers`; add `boundaries`, `kind`,
+   `count`, `external` and `facts` where they are true of this system.
+5. **Build and check.** Fix every error, and every warning unless leaving it out is on purpose.
+   ```
+   python3 <kit>/bin/build.py docs/architecture.diagram.js -o docs/architecture.html
+   <kit>/bin/check.sh docs/architecture.diagram.js
+   ```
 6. **Look at it and fix it.** Export PNGs and read them: the finished flow, one mid-flow step, and every detail page.
    ```
    <kit>/bin/export-png.sh docs/architecture.html /tmp/end.png "step=end"
@@ -38,7 +46,8 @@ You write one small spec file describing the system. The kit turns it into an in
    ```
    Go through the checklist at the end of `docs/design.md`. Judge the sizing by eye here: if the drawing
    looks lost, cramped or lopsided, change `canvas`, card sizes or spacing. Edit the spec, rebuild, repeat.
-7. **Deliver** the spec, the built HTML, and a `step=end` PNG if it is going in a README.
+7. **Deliver** the spec, the built HTML, and a `step=end` PNG if it is going in a README
+   (and one built with `--theme dark`, joined with `<picture>`, as in the kit's own README).
 
 ## Rules
 

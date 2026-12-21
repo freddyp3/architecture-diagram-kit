@@ -5,9 +5,11 @@ positions, and nothing about colours or styling.
 
 ```js
 const DIAGRAM={
- title:'Project name',
+ title:'Project name', subtitle:'What it does, in one line', meta:'v1.2 · May 2026',
+ facts:[{value:'200 ms', label:'p95 response time'}],
+ legend:true, numbers:true,
  canvas:[1720,900], card:{w:310,h:74},   // optional sizing, defaults shown
- nodes:{...}, groups:{...}, edges:{...}, steps:[...], details:{...},
+ nodes:{...}, groups:{...}, boundaries:{...}, edges:{...}, steps:[...], details:{...},
  icons:{...}, glyphs:{...},   // optional
 };
 ```
@@ -28,9 +30,20 @@ canvas:[1300,700], card:{w:260}
 
 Detail pages are laid out automatically on their own 1720 x 900 canvas, whatever `canvas` is.
 
-## `title`
+## `title`, `subtitle`, `facts`, `legend`, `numbers`, `meta`: the frame
 
-Shown in the browser tab and as the back link on detail pages.
+Everything a reader needs when the PNG stands on its own.
+
+| Field | Meaning |
+|---|---|
+| `title` | browser tab, and back link on detail pages. With a `subtitle` it is also drawn at the top left |
+| `subtitle` | what the system does, in one line |
+| `facts` | up to 4 `{value, label}` pairs at the top right: measured numbers or targets. Say which one it is |
+| `legend` | `true` draws a key along the bottom. It lists only what this diagram uses |
+| `numbers` | `true` numbers the connections in the order in which `steps` first traces them |
+| `meta` | version, date or owner, at the bottom right |
+
+Keep the top 130 and the bottom 80 of the canvas free for them.
 
 ## `nodes`: cards
 
@@ -42,6 +55,9 @@ nodes:{ api:{label:'API', icon:'server', x:860, y:330} }
 |---|---|
 | key (`api`) | id used by `steps` |
 | `label` | text on the card, 1-3 words |
+| `tech` | second line: what it is built with (`Python, FastAPI`) |
+| `count` | number of copies that run side by side: draws a stack and `×3` |
+| `external` | `true` for a system that isn't yours: a grey card |
 | `icon` | icon name (see `examples/icons.png`); omit for a centred text-only card |
 | `x`, `y` | **centre** of the card |
 | `w`, `h` | width and height of this card only, overriding `card` (default 310 x 74) |
@@ -68,15 +84,41 @@ groups:{ jobs:{label:'background jobs', x:675, y:510, w:350, h:130, tiles:['queu
   It then opens a detail page on click or via an `open` step. Tiles are a fixed size, laid out from
   the left 77 apart: 130 high, and 350 wide for four tiles (77 less for each tile fewer).
 
+## `boundaries`: where something ends
+
+```js
+boundaries:{ cloud:{label:'Our cloud', tech:'private network', x:500, y:160, w:1130, h:620} }
+```
+
+A dashed outline behind everything: a network, an account, a machine, a team. `x`, `y` is the **top-left**
+corner. Leave the top 45 for its caption. A boundary isn't part of the story, so `steps` can't name it.
+
 ## `edges`: connectors
 
 ```js
-edges:{ ask:'M660 330H705', reply:'M860 367V500H660' }
+edges:{
+ ask:  {d:'M310 330H530', label:'places an order', tech:'HTTPS'},
+ queue:{d:'M1045 374V600', label:'queues the slow work', tech:'AMQP', kind:'async'},
+}
 ```
 
-Each is an SVG path using only `M` (start), `H` (horizontal to x) and `V` (vertical to y).
+| Field | Meaning |
+|---|---|
+| `d` | the path, see below |
+| `label` | what it does, as a verb: `saves the order` |
+| `tech` | the protocol or format: `HTTPS`, `SQL`, `AMQP` |
+| `kind` | `sync` (default, solid: waits for the answer), `async` (dashed) or `failure` (dotted red: used when something fails) |
+| `both` | `true` for an arrowhead at each end |
+| `at` | place of the label on the longest stretch, 0 to 1 (default 0.5) |
+| `lx`, `ly` | centre of the label, if `at` isn't enough |
+
+A connector can also be just its path, `ask:'M660 330H705'`, without a label. A label with a number needs
+about `40 + 7.5 per character`, so leave 130 or more between cards.
+
+Each `d` is an SVG path using only `M` (start), `H` (horizontal to x) and `V` (vertical to y).
 Draw it **in the direction the flow travels**: the accent line animates from the path's start to its end.
-Start and end exactly on a card or group border.
+Start and end exactly on a card or group border. The copies behind a card with a `count` stick out 7 to the
+right and the bottom: start there instead.
 
 ## `steps`: the story
 
@@ -100,7 +142,7 @@ details:{ jobs:{ title:'background jobs', input:{label:'Job request', icon:'list
 ```
 
 A left-to-right pipeline: one `input` card, then each row's `steps` cards, ending in a `result` pill
-with a `glyph`. Layout and step-through are automatic. Limits: 1-4 rows, 1-3 steps per row, result text
+with a `glyph`. Steps take the same `tech`, `count` and `external` as cards. Layout and step-through are automatic. Limits: 1-4 rows, 1-3 steps per row, result text
 at most about 45 characters.
 
 ## `icons`, `glyphs`: per-diagram additions
@@ -121,7 +163,15 @@ For checking a state or exporting it.
 | `&u=0.5` | with an `along` step: line half drawn |
 | `?view=<groupId>` | open that detail page |
 | `&dstep=N`, `&dstep=end` | detail page at step N |
+| `?check=1` | list the problems on the page (`bin/check.sh` reads this) |
+
+Without parameters the page has step buttons, for mouse and touch.
 
 ## Errors
+
+`bin/check.sh diagram.js` draws the spec in headless Chrome and measures it. **Errors** (exit code 1): unknown ids and
+fields, overlaps, lines across cards, lines that end in the air, text that doesn't fit, labels that cover something.
+**Warnings**: a missing label, technology, subtitle or key, and cards and lines that no step reaches. `--strict` makes
+warnings fail too.
 
 A wrong id or icon name shows "Diagram spec error" on the page with the bad name and the valid ones.

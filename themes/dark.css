@@ -1,0 +1,23 @@
+/* Dark theme, for a README in dark mode or a dark slide. Keeps the accent. */
+:root{
+  --bg:#0d1117;
+  --card:#1a212c;
+  --border:#2d3645;
+  --line:#3a4557;
+  --ink:#edf1f8;
+  --ink-2:#a3aec2;
+  --muted:#5d6980;
+  --boundary:#56627a;
+  --external:#131922;
+  --external-border:#3a4557;
+  --dim-fill:#141a23;
+  --dim-mark:#39445a;
+  --shadow:#000000;
+  --accent-soft:#9a4a17;
+  --accent-bg:#231a14;
+  --accent-text:#fdba74;
+  --accent-ink:#fed7aa;
+  --tile-border:#4a3222;
+  --icon-dark:#94a3b8;     /* the one icon too dark for a dark card */
+  --fail:#fb7185;
+}

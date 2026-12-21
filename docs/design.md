@@ -8,18 +8,39 @@ Reference images: `examples/web-app/flow.png` (mid-flow), `overview.png` (finish
 ## The feel
 
 Calm, friendly, product-page quality: a diagram from a well-designed SaaS landing page, not an
-engineering whiteboard and not a UML tool.
+engineering whiteboard and not a UML tool. But an engineer must be able to review it: the finished PNG
+answers the questions below without the animation and without you next to it.
+
+## What a systems diagram must say
+
+In the spirit of the [C4 model](https://c4model.com).
+
+| Question | Answered by |
+|---|---|
+| What is this, and which version? | `title`, `subtitle`, `meta` |
+| What is each box, and what is it built with? | `label`, `tech` |
+| Who calls whom, for what, and how? | arrowheads, edge `label` and `tech` |
+| In what order? | `numbers` |
+| Who waits, and who doesn't? | `kind`: solid or dashed |
+| What happens when something breaks? | `kind:'failure'` |
+| What is ours, and where does the network end? | `boundaries`, `external` |
+| What runs more than once? | `count` |
+| How fast, how big, how reliable? | `facts` |
+| What do the shapes mean? | `legend` |
+
+Never invent an answer. Take technologies, protocols and copies from the code and its configuration, and
+facts from a measurement or a stated target. Leave out what you can't find.
 
 ## Principles
 
 1. **Lots of air.** 6-8 cards on the overview, 10 at most. Empty canvas is part of the look.
 2. **One story, one accent.** The accent colour means only "the flow is here now" or "this is a
-   result". Never decoration. Never a second accent.
+   result". Never decoration. The one exception is red for a `failure` connection.
 3. **Colour lives in the icons.** Canvas, cards and lines are neutral; each icon is a small flat shape
    in one saturated colour. That contrast keeps it lively without being busy.
 4. **Plain words.** Labels are 1-3 words. Title case for things ("Web app"), lowercase for group
-   captions and results ("background jobs"). No labels on lines, no legends, no paragraphs. If a
-   line needs a label to make sense, restructure.
+   captions and results ("background jobs"). Labels on lines are 1-4 words and start with a verb
+   ("saves the order"). No paragraphs.
 5. **Soft, not flat.** Rounded corners, hairline borders, a faint shadow. The active card lifts
    slightly and glows in the accent colour.
 6. **Progressive disclosure.** The overview shows who talks to whom. How a sub-system works goes on its
@@ -32,10 +53,14 @@ engineering whiteboard and not a UML tool.
 | Neutral | `--bg --card --border --line --ink` | canvas, cards, resting connectors, text |
 | Not reached yet | `--muted --dim-fill --dim-mark` | everything the flow has not visited |
 | Accent | `--accent` and the `--accent-*` family, `--tile-border` | current step, traced path, groups, results |
+| Second line | `--ink-2` | technologies, protocols, key, subtitle |
+| Outside | `--boundary`, `--external`, `--external-border` | boundaries, systems that aren't ours |
+| Failure | `--fail` | connections used when something fails |
 | Icon palette | in `src/icons.js` | emerald `#10b981`, amber `#f59e0b`, orange `#fb923c`, rose `#f43f5e`, pink `#ec4899`, sky `#0ea5e9`, indigo `#6366f1`, violet `#8b5cf6`, red `#ef4444`, lime `#a3e635`, slate `#64748b` |
 
 A new theme should keep the neutrals quiet and pick an accent vivid enough to stand out against the
-grey connectors. `themes/indigo.css` shows the six tokens to override.
+grey connectors. `themes/indigo.css` shows the six tokens to override. `themes/dark.css` replaces the
+neutrals and keeps the accent.
 
 ## Layout rules
 
@@ -44,13 +69,14 @@ grey connectors. `themes/indigo.css` shows the six tokens to override.
 - Centre the whole drawing, with the left and right margins equal and the top and bottom margins equal.
 - Lines are horizontal or vertical only, with one or two bends. If a line needs more, move a card.
 - Lines never pass under a card. Lines leaving the same side of a card are at least 60 apart.
-- No arrowheads: direction comes from the animation and the left-to-right order.
+- Leave 130 or more between cards that a labelled line connects.
+- A boundary keeps 30 or more around what's inside it, and never cuts through a card.
 - Label too long? Shorten it first. If it is already as plain as it can be, widen the cards.
 
 ## Sizing
 
 Sizes are yours to judge. The numbers in the example and the starter (1720 x 900 canvas, 310 x 74
-cards, 45 gaps) suit a diagram of that shape; they are defaults, not rules. Size each diagram so it
+cards) suit a diagram of that shape; they are defaults, not rules. Size each diagram so it
 looks good for its own content, using `canvas` and `card` in the spec.
 
 - **Fit the canvas to the drawing.** Lay the drawing out first, then set `canvas` so the drawing
@@ -74,6 +100,9 @@ looks good for its own content, using `canvas` and `card` in the spec.
 
 ## Checklist before delivering
 
+- [ ] `bin/check.sh --strict` finds nothing.
+- [ ] Every question under "What a systems diagram must say" has an answer, or you left it out on purpose.
+- [ ] Every technology, protocol, number of copies and fact comes from the project, not from a guess.
 - [ ] The steps tell the story start to finish and end back at the start, or at the output.
 - [ ] Finished-flow PNG (`step=end`): nothing overlaps, no line crosses a card, margins are even.
 - [ ] Sizing suits this diagram: the drawing fills the canvas without crowding it, labels are readable
@@ -81,5 +110,5 @@ looks good for its own content, using `canvas` and `card` in the spec.
 - [ ] All cards are the same size, and so are all collapsed groups, unless the user asked otherwise.
 - [ ] Mid-flow PNG: visited items in colour, unvisited greyed out, only the current item in the accent.
 - [ ] Every detail-page row ends in a result pill and no label is clipped.
-- [ ] The accent appears only on flow and results. No second accent, arrowheads or legends.
+- [ ] The accent appears only on flow and results. Red appears only on `failure` connections.
 - [ ] Neighbouring icons differ in colour.

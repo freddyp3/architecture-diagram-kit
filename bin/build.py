@@ -3,6 +3,7 @@
 
   build.py path/to/diagram.js                  -> path/to/diagram.html
   build.py path/to/diagram.js -o docs/arch.html --theme indigo
+  build.py path/to/diagram.js --theme dark     -> dark version (or indigo, or your own .css)
   build.py --icons -o icons.html               -> gallery of every icon in the library
 """
 import argparse
@@ -58,7 +59,7 @@ def main():
         source, out = spec.name, Path(args.out or spec.with_suffix(".html"))
         boot = "try{mountDiagram(DIAGRAM,{icons:ICONS,glyphs:GLYPHS})}catch(e){showDiagramError(e)}"
         canvas = canvas_size(spec.read_text())
-        scripts = [read("icons.js"), read("engine.js"), spec.read_text(), boot]
+        scripts = [read("icons.js"), read("lint.js"), read("engine.js"), spec.read_text(), boot]
     else:
         ap.error("give a spec file, or --icons")
 
