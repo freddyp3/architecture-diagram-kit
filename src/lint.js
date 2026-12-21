@@ -1,6 +1,6 @@
 /* Layout and spec checks, run by bin/check.sh in a real browser, so that text is measured and not guessed.
    problems(spec, page) -> ["error: ...", "warning: ..."]. An error makes the drawing wrong or misleading; a warning makes it harder to read. */
-const MOST={label:3, words:45, boxes:10};
+const MOST={label:3, words:40, boxes:10, second:1/3};
 const FIELDS={
  spec:['title','subtitle','meta','facts','legend','numbers','canvas','card','nodes','groups','boundaries','edges','steps','details','icons','glyphs'],
  nodes:['label','tech','count','external','icon','x','y','w','h','scale'], groups:['label','x','y','w','h','tiles'],
@@ -55,6 +55,8 @@ function problems(spec,{topL,nodes:E,links:L,geometry:G}){
  const words=t=>(t||'').split(/[\s·]+/).filter(Boolean).length,long=(what,t)=>{if(words(t)>MOST.label)warn(`${what}: "${t}" is long, use ${MOST.label} words or fewer`)};
  for(const kind of ['nodes','groups','edges'])for(const [k,o] of Object.entries(spec[kind]||{})){long(`${kind}.${k}`,o.label);
   if(o.tech&&o.label&&o.label.toLowerCase().includes(o.tech.toLowerCase()))warn(`${kind}.${k}: "${o.tech}" says the same as "${o.label}"`)}
+ const second=Object.values(N).filter(n=>n.tech).length;
+ if(second>1&&second>MOST.second*Object.keys(N).length)warn(`${second} of ${Object.keys(N).length} cards have a second line: put what matters in the name ("Redis job queue") and drop the rest`);
  const total=[...topL.querySelectorAll('text')].reduce((n,t)=>n+words(t.textContent),0),boxes=ids.length;
  if(total>MOST.words)warn(`${total} words on the drawing, aim for ${MOST.words} or fewer: cut what a reader would guess anyway`);
  if(boxes>MOST.boxes)warn(`${boxes} cards and groups, aim for ${MOST.boxes} or fewer: move some to a detail page`);

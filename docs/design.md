@@ -12,20 +12,24 @@ engineering whiteboard and not a UML tool.
 
 ## Say less
 
-A reader should get the picture in five seconds. The default is a card with an icon,
-a name and one short technical line, and an arrow. **Every other word has to earn its place.**
+A reader should get the picture in five seconds. The default is a card with an icon
+and a plain name, and an arrow. **Every other word has to earn its place.**
 
-- **Two lines per card, that say different things.** The product and its role ("Redis", "job queue"), or the
-  step and its method ("Link captions", "5 layout features"). One to three words each.
-- **Label an arrow with what travels or when**: "job id", "if unsure", "requeue after crash". Never "sends data" or
-  "calls". About half of the arrows need no label.
+- **One specific name per card**, 1-3 words, that a newcomer understands: the product and what it does here.
+  "Parallel Celery workers", not "Celery" with "parallel workers" under it, and not a vague "Workers".
+  "Redis job queue", "Local vision model". A step is what it does: "Merge tables". A name that everybody knows
+  stands alone: "PostgreSQL".
+- **A second line is the exception**, for one fact that changes how the drawing is read and doesn't fit in the
+  name: "optional". Most cards have none. Implementation details ("13 features") never belong there.
+- **Label an arrow with what travels or when**: "if unsure", "requeue after crash". Never "sends data", "calls"
+  or "results". Most arrows need no label.
 - **Say something shared once**, as the caption of the group: "logistic regression".
 - **No title, subtitle, version or numbers** when the page around the picture says it already. A README does.
 - **No key** when a label on the line explains it ("requeue after crash" on the dotted line).
 - **Leave parts out.** Two arrows that tell the same story are one arrow. Details go on a detail page.
 - **Official logos** for real products, so that the name is almost redundant (`docs/icons.md`).
 
-For a formal review, where the drawing travels without its page, the spec can say more: `subtitle`,
+For a formal review, where the drawing travels without its page, the spec can say more: `subtitle`, `tech`,
 `numbers`, `legend`, `boundaries`, `count`, `external`, `facts`. Use one because somebody asked that question,
 not because the field exists. What you add must come from the project, never from a guess.
 
@@ -36,7 +40,7 @@ not because the field exists. What you add must come from the project, never fro
    result". Never decoration. The one exception is red for a `failure` connection.
 3. **Colour lives in the icons.** Canvas, cards and lines are neutral; each icon is a small flat shape
    in one saturated colour. That contrast keeps it lively without being busy.
-4. **Plain words.** Labels are 1-3 words. Title case for things ("Web app"), lowercase for group
+4. **Plain words.** Labels are 1-3 words. Capital first letter for things ("React web app"), lowercase for group
    captions and results ("background jobs"). A label on a line, if it needs one, is 1-3 words.
 5. **Soft, not flat.** Rounded corners, hairline borders, a faint shadow. The active card lifts
    slightly and glows in the accent colour.

@@ -54,7 +54,7 @@ nodes:{ api:{label:'API', icon:'server', x:860, y:330} }
 |---|---|
 | key (`api`) | id used by `steps` |
 | `label` | text on the card, 1-3 words |
-| `tech` | second line, 1-3 words: the role or the method (`job queue`) |
+| `tech` | second line, for the rare card whose name can't say it all (`optional`) |
 | `count` | number of copies that run side by side: draws a stack and `×3` |
 | `external` | `true` for a system that isn't yours: a grey card |
 | `icon` | icon name (see `examples/icons.png`); omit for a centred text-only card |
@@ -170,7 +170,7 @@ Without parameters the page has step buttons, for mouse and touch.
 
 `bin/check.sh diagram.js` draws the spec in headless Chrome and measures it. **Errors** (exit code 1): unknown ids and
 fields, overlaps, lines across cards, lines that end in the air, text that doesn't fit, labels that cover something.
-**Warnings**: too much to read (long labels, words that repeat each other, over 45 words or 10 boxes), and cards and lines
+**Warnings**: too much to read (long labels, words that repeat each other, second lines on more than a third of the cards, over 40 words or 10 boxes), and cards and lines
 that no step reaches. `--strict` makes warnings fail too.
 
 A wrong id or icon name shows "Diagram spec error" on the page with the bad name and the valid ones.

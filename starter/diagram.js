@@ -8,10 +8,10 @@ const DIAGRAM={
  canvas:[930,440],
  card:{w:230,h:74},
  nodes:{
-  user:{label:'User',      tech:'browser',        icon:'user',     x:175, y:127},
-  api: {label:'API',       tech:'FastAPI',        icon:'server',   x:465, y:127},
-  db:  {label:'PostgreSQL',tech:'users, orders',  icon:'postgresql', x:755, y:127},
-  mail:{label:'Email',     tech:'any provider',   icon:'mail',     x:465, y:313},
+  user:{label:'User',          icon:'user',     x:175, y:127},
+  api: {label:'FastAPI server',icon:'server',   x:465, y:127},
+  db:  {label:'PostgreSQL',    icon:'postgresql', x:755, y:127},
+  mail:{label:'Email service', icon:'mail',     x:465, y:313},
  },
  groups:{},
  edges:{

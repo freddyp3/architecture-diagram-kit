@@ -32,7 +32,8 @@ BROKEN = {
     "label off the canvas": ("lx:1246", "lx:1690", 'error: the label of edge "data" is partly outside'),
     "step missing": ("{along:['notify'],dur:1},", "", 'warning: edge "notify" is never traced'),
     "long label": ("label:'saves it'", "label:'saves it all now'", 'warning: edges.data: "saves it all now" is long'),
-    "says it twice": ("tech:'React'", "tech:'app'", 'warning: nodes.web: "app" says the same as "Web app"'),
+    "says it twice": ("label:'Web app'", "label:'React web app'", 'warning: nodes.web: "React" says the same as "React web app"'),
+    "second line everywhere": ("legend:true,", "legend:true,", "warning: 5 of 5 cards have a second line"),
     "too many words": ("legend:true,", "legend:true,", "words on the drawing, aim for"),
 }
 
@@ -101,7 +102,7 @@ class Page(unittest.TestCase):
     def test_the_story_is_there_for_screen_readers(self):
         out = dom(self.example)
         self.assertRegex(out, r'role="img" aria-label="Example web app"')
-        self.assertRegex(out, r"<desc>User &gt; Web app &gt; API")
+        self.assertRegex(out, r"<desc>User &gt; React web app &gt; FastAPI server")
 
     def test_numbers_have_no_gap_for_a_connector_without_a_label(self):
         with tempfile.TemporaryDirectory() as folder:

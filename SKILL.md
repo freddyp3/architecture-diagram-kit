@@ -29,7 +29,7 @@ You write one small spec file describing the system. The kit turns it into an in
 4. **Write the spec.** Copy `<kit>/starter/diagram.js` into the project (e.g. `docs/architecture.diagram.js`)
    and fill it in following `<kit>/docs/spec.md`. `<kit>/examples/web-app/diagram.js` is a full example.
    Icon names: `<kit>/examples/icons.png`. Need one that is missing? `<kit>/docs/icons.md`.
-   Give each card a name and one short technical line (its role or method, from the code, never a guess).
+   Give each card one plain, specific name ("Parallel Celery workers", not "Celery" plus a second line). Use `tech` rarely.
    Label an arrow only with what travels or when (`docs/design.md`, "Say less"). Use the official logo of every real product.
 5. **Build and check.** Fix every error, and every warning unless leaving it out is on purpose.
    ```
