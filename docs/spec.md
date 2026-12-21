@@ -54,7 +54,7 @@ nodes:{ api:{label:'API', icon:'server', x:860, y:330} }
 |---|---|
 | key (`api`) | id used by `steps` |
 | `label` | text on the card, 1-3 words |
-| `tech` | second line. Rarely needed: `PostgreSQL` as the label says it already |
+| `tech` | second line, 1-3 words: the role or the method (`job queue`) |
 | `count` | number of copies that run side by side: draws a stack and `×3` |
 | `external` | `true` for a system that isn't yours: a grey card |
 | `icon` | icon name (see `examples/icons.png`); omit for a centred text-only card |
@@ -97,14 +97,14 @@ corner. Leave the top 45 for its caption. A boundary isn't part of the story, so
 ```js
 edges:{
  ask:  'M290 137H350',
- retry:{d:'M1045 130V70H465V130', label:'after a crash', kind:'failure'},
+ retry:{d:'M1045 130V70H465V130', label:'requeue after crash', kind:'failure'},
 }
 ```
 
 | Field | Meaning |
 |---|---|
 | `d` | the path, see below. A connector that is only a path needs no object |
-| `label` | only what the reader can't guess: `if unsure`, `after a crash` |
+| `label` | what travels, or when: `job id`, `if unsure` |
 | `tech` | second line: a protocol, if the review is about protocols |
 | `kind` | `sync` (default, solid: waits for the answer), `async` (dashed) or `failure` (dotted red: used when something fails) |
 | `both` | `true` for an arrowhead at each end |
@@ -170,7 +170,7 @@ Without parameters the page has step buttons, for mouse and touch.
 
 `bin/check.sh diagram.js` draws the spec in headless Chrome and measures it. **Errors** (exit code 1): unknown ids and
 fields, overlaps, lines across cards, lines that end in the air, text that doesn't fit, labels that cover something.
-**Warnings**: too much to read (long labels, words that repeat each other, over 30 words or 10 boxes), and cards and lines
+**Warnings**: too much to read (long labels, words that repeat each other, over 45 words or 10 boxes), and cards and lines
 that no step reaches. `--strict` makes warnings fail too.
 
 A wrong id or icon name shows "Diagram spec error" on the page with the bad name and the valid ones.

@@ -12,18 +12,20 @@ engineering whiteboard and not a UML tool.
 
 ## Say less
 
-A reader should get the picture in five seconds. So the default is a card with an icon and a name, and an
-arrow. **Every other word has to earn its place**: add it only if the reader would otherwise get something wrong.
+A reader should get the picture in five seconds. The default is a card with an icon,
+a name and one short technical line, and an arrow. **Every other word has to earn its place.**
 
-- **Name the thing, once.** "PostgreSQL" with its logo, not "Database" with "PostgreSQL" under it.
-- **Label an arrow only when it surprises**: a condition ("if unsure"), an exception ("after a crash"). Never
-  "sends data", "saves it" or a protocol that anyone would guess. Most arrows have no label.
+- **Two lines per card, that say different things.** The product and its role ("Redis", "job queue"), or the
+  step and its method ("Link captions", "5 layout features"). One to three words each.
+- **Label an arrow with what travels or when**: "job id", "if unsure", "requeue after crash". Never "sends data" or
+  "calls". About half of the arrows need no label.
+- **Say something shared once**, as the caption of the group: "logistic regression".
 - **No title, subtitle, version or numbers** when the page around the picture says it already. A README does.
-- **No key** when a label on the line explains it ("after a crash" on the dotted line).
+- **No key** when a label on the line explains it ("requeue after crash" on the dotted line).
 - **Leave parts out.** Two arrows that tell the same story are one arrow. Details go on a detail page.
 - **Official logos** for real products, so that the name is almost redundant (`docs/icons.md`).
 
-For a formal review, where the drawing travels without its page, the spec can say more: `subtitle`, `tech`,
+For a formal review, where the drawing travels without its page, the spec can say more: `subtitle`,
 `numbers`, `legend`, `boundaries`, `count`, `external`, `facts`. Use one because somebody asked that question,
 not because the field exists. What you add must come from the project, never from a guess.
 

@@ -1,6 +1,6 @@
 /* Layout and spec checks, run by bin/check.sh in a real browser, so that text is measured and not guessed.
    problems(spec, page) -> ["error: ...", "warning: ..."]. An error makes the drawing wrong or misleading; a warning makes it harder to read. */
-const MOST={label:3, words:30, boxes:10};
+const MOST={label:3, words:45, boxes:10};
 const FIELDS={
  spec:['title','subtitle','meta','facts','legend','numbers','canvas','card','nodes','groups','boundaries','edges','steps','details','icons','glyphs'],
  nodes:['label','tech','count','external','icon','x','y','w','h','scale'], groups:['label','x','y','w','h','tiles'],

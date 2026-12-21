@@ -79,7 +79,7 @@ class Checker(unittest.TestCase):
                 self.assertEqual(code, int("error: " in message or "error: " in out), out)
 
     def test_warnings_only_count_when_strict(self):
-        spec = EXAMPLE.replace("label:'receipt'", "label:'a receipt for the order'")
+        spec = EXAMPLE.replace("label:'email receipt'", "label:'a receipt for the order'")
         self.assertEqual((check(spec)[0], check(spec, "--strict")[0]), (0, 1))
 
 

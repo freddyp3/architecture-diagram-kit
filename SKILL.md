@@ -29,8 +29,8 @@ You write one small spec file describing the system. The kit turns it into an in
 4. **Write the spec.** Copy `<kit>/starter/diagram.js` into the project (e.g. `docs/architecture.diagram.js`)
    and fill it in following `<kit>/docs/spec.md`. `<kit>/examples/web-app/diagram.js` is a full example.
    Icon names: `<kit>/examples/icons.png`. Need one that is missing? `<kit>/docs/icons.md`.
-   Start with names, icons and arrows only. Then add a label only where a reader would get it wrong
-   without one (`docs/design.md`, "Say less"). Use the official logo of every real product.
+   Give each card a name and one short technical line (its role or method, from the code, never a guess).
+   Label an arrow only with what travels or when (`docs/design.md`, "Say less"). Use the official logo of every real product.
 5. **Build and check.** Fix every error, and every warning unless leaving it out is on purpose.
    ```
    python3 <kit>/bin/build.py docs/architecture.diagram.js -o docs/architecture.html

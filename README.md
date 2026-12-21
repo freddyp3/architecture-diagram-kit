@@ -9,7 +9,7 @@ mistakes, and exports PNGs.
   <img alt="Example web app" src="examples/web-app/overview.png">
 </picture>
 
-- **Quick to read**: icons, names and arrows. `bin/check.sh` warns when there is too much text.
+- **Quick to read**: a name and one technical line per card, and few labels. `bin/check.sh` warns when there is too much text.
 - **Interactive**: step through the request with the arrow keys or the buttons, and open a sub-system.
 - **Checked**: overlaps, lines across cards and text that doesn't fit are errors, also in CI.
 - **Precise when asked**: async and failure paths, boundaries, technologies and numbered steps are there for formal reviews.
