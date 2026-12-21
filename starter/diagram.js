@@ -5,20 +5,20 @@
    The sizes below suit this four-card drawing, they are not rules: set canvas and card to whatever suits yours. */
 const DIAGRAM={
  title:'My project',
- canvas:[930,440],
- card:{w:230,h:74},
+ canvas:[1020,440],
+ card:{w:260,h:74},
  nodes:{
-  user:{label:'User',          icon:'user',     x:175, y:127},
-  api: {label:'FastAPI server',icon:'server',   x:465, y:127},
-  db:  {label:'PostgreSQL',    icon:'postgresql', x:755, y:127},
-  mail:{label:'Email service', icon:'mail',     x:465, y:313},
+  user:{label:'User',          icon:'user',     x:190, y:127},
+  api: {label:'FastAPI server',icon:'server',   x:510, y:127},
+  db:  {label:'PostgreSQL',    icon:'postgresql', x:830, y:127},
+  mail:{label:'Email service', icon:'mail',     x:510, y:313},
  },
  groups:{},
  edges:{
-  ask:   'M290 127H350',
-  query: 'M580 127H640',
-  send:  'M465 164V276',
-  arrive:{d:'M350 313H175V164', label:'answer'},
+  ask:   'M320 127H380',
+  query: 'M640 127H700',
+  send:  'M510 164V276',
+  arrive:{d:'M380 313H190V164', label:'answer'},
  },
  steps:[
   {at:['user']}, {along:['ask'],dur:.6}, {at:['api']}, {along:['query'],dur:.6}, {at:['db']},

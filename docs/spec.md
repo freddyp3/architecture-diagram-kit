@@ -111,6 +111,7 @@ edges:{
 | `at` | place of the label on the longest stretch, 0 to 1 (default 0.5) |
 | `lx`, `ly` | centre of the label, if `at` isn't enough |
 
+A card needs about `90 + 13 per character` of its longest name, so that it also fits in the wider fonts of other systems.
 A label needs about `12 + 7.5 per character`.
 
 Each `d` is an SVG path using only `M` (start), `H` (horizontal to x) and `V` (vertical to y).
