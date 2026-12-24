@@ -4,8 +4,8 @@ const DIAGRAM={
  canvas:[1340,560], card:{w:260,h:74},
  nodes:{
   user:{label:'User',         icon:'user',      x:190,  y:137},
-  web: {label:'React web app',icon:'window',    x:510,  y:137},
-  api: {label:'FastAPI server',icon:'server',   x:830,  y:137},
+  web: {label:'React web app',icon:'react',     x:510,  y:137},
+  api: {label:'FastAPI server',icon:'fastapi',  x:830,  y:137},
   db:  {label:'PostgreSQL',   icon:'postgresql', x:1150, y:137},
  },
  groups:{

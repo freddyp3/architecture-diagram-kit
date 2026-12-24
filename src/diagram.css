@@ -65,6 +65,13 @@ svg.layer{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .group.dim>rect:first-child{fill:var(--dim-fill);stroke:var(--border)}
 .group.dim text{fill:var(--muted)}
 .group.dim .gi{opacity:.35}
+/* Named tiles, and the picture of a result */
+.group text.tname{fill:var(--ink);font-size:15px;text-anchor:middle;letter-spacing:-.01em}
+.group.dim text.tname{fill:var(--muted)}
+.join{fill:none;stroke-linejoin:round;stroke:var(--accent-text);stroke-width:2.2;stroke-linecap:round;transition:opacity .3s}
+.group.dim .join{opacity:.35}
+.picture{fill:none;stroke:var(--tile-border);stroke-width:1.5}
+.group.dim .picture{stroke:var(--border)}
 .tile{fill:var(--card);stroke:var(--tile-border);stroke-width:1.5}
 
 /* Result pill */

@@ -22,6 +22,13 @@ Sub-systems open their own page:
 
 ![Detail page](examples/web-app/detail.png)
 
+For a chain of tools, a stage can name its tools, and a group can show a picture of the output:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/ai-pipeline/overview-dark.png">
+  <img alt="Example AI pipeline" src="examples/ai-pipeline/overview.png">
+</picture>
+
 It is also an agent skill.
 
 ## Quick start
@@ -65,6 +72,7 @@ Each file has one job. A diagram is `spec + theme + styles + icons + engine`, jo
 | `docs/design.md` | The look: principles, layout rules, checklist | |
 | `docs/icons.md` | How to draw and add an icon | |
 | `examples/web-app/` | Generic example spec and the reference PNGs | |
+| `examples/ai-pipeline/` | Example in the pipeline style: named tools, stacked cards, output picture | |
 | `examples/icons.png` | Every icon with its name | |
 | `SKILL.md` | Workflow for AI agents | |
 
@@ -107,4 +115,5 @@ built HTML in that repo; the kit itself stays here and is never copied.
 ## Note on logos
 
 The product logos in `src/icons.js` belong to their owners. Use them only to refer to those products.
-The Redis, PostgreSQL, Celery and Ollama paths are from [Simple Icons](https://simpleicons.org) (CC0).
+The Groq path is from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT). The Redis, PostgreSQL, Celery, Ollama, React, FastAPI, OpenCV,
+OpenAI, Docker, AWS, Supabase, Slack, Gmail, Notion, FFmpeg and scikit-learn paths are from [Simple Icons](https://simpleicons.org) (CC0).

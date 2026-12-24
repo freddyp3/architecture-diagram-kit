@@ -5,36 +5,60 @@
 const GEOMETRY={
  cardW:310, cardH:74, cardR:14, iconX:40, labelX:74, labelPx:18, techPx:13,
  arrow:11, copy:7, badgeR:10, margin:60,
+ stacked:{w:180, h:140, iconY:-22, iconScale:1.9, labelY:48, techY:66},
  groupR:20, tile:54, tileR:13, tileGap:77,
+ named:{slot:130, h:174, pad:20, tile:72, y:86, labelY:148, scale:1.7},   // tiles with a name under them
+ picture:{w:360, h:260, pad:16, top:46, r:10},                            // groups that show an image
  detail:{inputX:155, inputW:230, cardW:280, rowGap:150, midY:450, colsX:320, colsW:900, resultX:1260, resultW:420},
 };
 /* The kinds of connection, with their words in the key. The plain line needs none. Line styles: .kind-* in diagram.css. */
 const KINDS={sync:'', async:'async', failure:'on failure'};
+/* The mark between named tiles: used together, or one after the other. */
+const JOINS={plus:'m-6 0h12m-6-6v12', arrow:'m-9 0h18m-6-6l6 6-6 6'};
+/* Sizes, shared with the checker. A card: its own fields, else the spec's `card`, else the default of its layout. */
+function cardSize(spec,n){const c={...spec.card,...n},d=c.layout==='stacked'?GEOMETRY.stacked:{w:GEOMETRY.cardW,h:GEOMETRY.cardH};return {...c,w:c.w??d.w,h:c.h??d.h}}
+const namedTiles=g=>(g.tiles||[]).some(t=>typeof t!=='string');
+/* A group without w or h fits its tiles or its picture. */
+function groupSize(g){const G=GEOMETRY,n=(g.tiles||[]).length;
+ const d=g.image?G.picture:namedTiles(g)?{w:G.named.slot*n+G.named.pad*2,h:G.named.h}:n?{w:G.tileGap*n+42,h:130}:{};
+ return {...g,w:g.w??d.w,h:g.h??d.h}}
 /* 'M10 20H50V90' -> [[10,20],[50,20],[50,90]] */
 function pathPoints(d){const pts=[];let x=0,y=0;
- if(!/^\s*M\s*-?[\d.]+[\s,]+-?[\d.]+(\s*[HV]\s*-?[\d.]+)+\s*$/.test(d))throw new Error(`Bad edge path "${d}". Use M x y, then H x and V y (see docs/spec.md)`);
- for(const [,c,a,b] of d.matchAll(/([MHV])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g)){if(c==='M'){x=+a;y=+b}else if(c==='H')x=+a;else y=+a;pts.push([x,y])}
+ if(!/^\s*M\s*-?[\d.]+[\s,]+-?[\d.]+(\s*[HV]\s*-?[\d.]+|\s*L\s*-?[\d.]+[\s,]+-?[\d.]+)+\s*$/.test(d))throw new Error(`Bad edge path "${d}". Use M x y, then H x, V y or L x y (see docs/spec.md)`);
+ for(const [,c,a,b] of d.matchAll(/([MHVL])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g)){if(c==='M'||c==='L'){x=+a;y=+b}else if(c==='H')x=+a;else y=+a;pts.push([x,y])}
  return pts}
 function mountDiagram(spec,lib){
  const G=GEOMETRY,ns='http://www.w3.org/2000/svg',q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
- const ICONS={...lib.icons,...spec.icons},GLYPHS={...lib.glyphs,...spec.glyphs};
+ const ICONS={...lib.icons,...spec.icons},GLYPHS={...lib.glyphs,...spec.glyphs},IMAGES=lib.images||{};
+ spec={...spec,groups:Object.fromEntries(Object.entries(spec.groups||{}).map(([k,g])=>[k,groupSize(g)]))};
  const topL=$('top'),det=$('detail'),topS=$('topS'),detS=$('detS');
  const mk=(t,a,p,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
  const need=(map,id,what)=>{if(!(id in map))throw new Error(`Unknown ${what} "${id}". Available: ${Object.keys(map).join(', ')}`);return map[id]};
 
  /* --- shapes --- */
- function card(p,{label,tech,count,external,icon,cx,y,w=G.cardW,h=G.cardH,scale:s=1}){const x=cx-w/2,el=mk('g',{class:'node'+(external?' external':'')},p);
+ let masks=0;
+ function card(p,{label,tech,count,external,icon,layout,cx,y,w=G.cardW,h=G.cardH,scale:s=1}){const x=cx-w/2,V=layout==='stacked'&&icon?G.stacked:null,el=mk('g',{class:'node'+(external?' external':'')},p);
   if(count)mk('rect',{class:'card behind',x:x+G.copy,y:y-h/2+G.copy,width:w,height:h,rx:Math.min(G.cardR*s,h/2)},el);
   mk('rect',{class:'card',x,y:y-h/2,width:w,height:h,rx:Math.min(G.cardR*s,h/2)},el);
-  if(icon)mk('g',{class:'ic',transform:`translate(${x+G.iconX*s} ${y})`+(s===1?'':` scale(${s})`)},el).innerHTML=need(ICONS,icon,'icon');
-  const at=dy=>icon?{x:x+G.labelX*s,y:y+dy*s}:{x:cx,y:y+dy*s,'text-anchor':'middle'};
-  const t=mk('text',at(tech?-2:7),el,label);if(s!==1)t.style.fontSize=G.labelPx*s+'px';
-  if(tech){const u=mk('text',{...at(18),class:'tech'},el,tech);if(s!==1)u.style.fontSize=G.techPx*s+'px'}
+  if(icon)mk('g',{class:'ic',transform:V?`translate(${cx} ${y+(V.iconY-(tech?8:0))*s}) scale(${V.iconScale*s})`:`translate(${x+G.iconX*s} ${y})`+(s===1?'':` scale(${s})`)},el).innerHTML=need(ICONS,icon,'icon');
+  const at=dy=>icon&&!V?{x:x+G.labelX*s,y:y+dy*s}:{x:cx,y:y+dy*s,'text-anchor':'middle'};
+  const t=mk('text',at(V?V.labelY-(tech?8:0):tech?-2:7),el,label);if(s!==1)t.style.fontSize=G.labelPx*s+'px';
+  if(tech){const u=mk('text',{...at(V?V.techY-6:18),class:'tech'},el,tech);if(s!==1)u.style.fontSize=G.techPx*s+'px'}
   if(count)mk('text',{class:'count',x:x+w-14*s,y:y-h/2+22*s,'text-anchor':'end'},el,'×'+count);
   return el}
  function group(p,g){const el=mk('g',{class:'group'},p);
   mk('rect',{x:g.x,y:g.y,width:g.w,height:g.h,rx:G.groupR},el);if(g.label)mk('text',{x:g.x+22,y:g.y+29},el,g.label);
-  (g.tiles||[]).forEach((n,i)=>{const x=g.x+60+i*G.tileGap,y=g.y+82,h=G.tile/2;
+  if(g.image){const P=G.picture,b={x:g.x+P.pad,y:g.y+(g.label?P.top:P.pad),width:g.w-P.pad*2,rx:P.r};b.height=g.y+g.h-P.pad-b.y;const id='pic'+masks++;
+   mk('rect',b,mk('clipPath',{id},el));
+   mk('image',{class:'gi',href:/^data:/.test(g.image)?g.image:need(IMAGES,g.image,'image'),x:b.x,y:b.y,width:b.width,height:b.height,preserveAspectRatio:'xMidYMin slice','clip-path':`url(#${id})`},el);
+   mk('rect',{class:'picture',...b},el)}
+  else if(namedTiles(g)){const T=G.named,n=g.tiles.length,slot=(g.w-T.pad*2)/n,h=T.tile/2;g.tiles.forEach((t,i)=>{
+   const {icon,label}=typeof t==='string'?{icon:t}:t,x=g.x+T.pad+slot*(i+.5),y=g.y+T.y;
+   mk('rect',{class:'tile gi',x:x-h,y:y-h,width:T.tile,height:T.tile,rx:G.tileR+3},el);
+   mk('g',{class:'gi',transform:`translate(${x} ${y}) scale(${T.scale})`},el).innerHTML=need(ICONS,icon,'icon');
+   if(label)mk('text',{class:'tname',x,y:g.y+T.labelY},el,label);
+   if(g.join&&i)mk('path',{class:'join',d:`M${x-slot/2} ${y}`+need(JOINS,g.join,'join')},el)})}
+  else (g.tiles||[]).forEach((n,i)=>{const x=g.x+60+i*G.tileGap,y=g.y+82,h=G.tile/2;
    mk('rect',{class:'tile gi',x:x-h,y:y-h,width:G.tile,height:G.tile,rx:G.tileR},el);
    mk('g',{class:'gi',transform:`translate(${x} ${y}) scale(1.15)`},el).innerHTML=need(ICONS,n,'icon')});return el}
  function result(p,{text,glyph,x,y,w}){const el=mk('g',{class:'res'},p);
@@ -43,7 +67,6 @@ function mountDiagram(spec,lib){
   mk('text',{x:x+78,y:y+6},el,text);return el}
  /* A connector: resting line, traced line on top, arrowhead at the end. The traced line of a dashed kind is uncovered by a mask,
     because its own dashes are taken. */
- let masks=0;
  function link(p,e){const {d,kind='sync',both}=typeof e==='string'?{d:e}:e;need(KINDS,kind,'edge kind');
   const pts=pathPoints(d),el=mk('g',{class:'edge kind-'+kind},p),tips=[];mk('path',{class:'line',d},el);
   const traced=mk('path',{class:'prog',d},el);let pr=traced;
@@ -57,7 +80,7 @@ function mountDiagram(spec,lib){
   L.trace(0);return L}
  /* What a connection does (label), how (tech) and when (its number in the story), on the middle of its longest stretch. */
  function edgeLabel(p,L,{label,tech,at,lx,ly},n){if(!label&&!tech&&!n)return null;
-  let k=0,best=-1;L.pts.slice(1).forEach(([x,y],i)=>{const l=Math.abs(x-L.pts[i][0])+Math.abs(y-L.pts[i][1]);if(l>best){best=l;k=i}});
+  let k=0,best=-1;L.pts.slice(1).forEach(([x,y],i)=>{const l=Math.hypot(x-L.pts[i][0],y-L.pts[i][1]);if(l>best){best=l;k=i}});
   const [a,b]=[L.pts[k],L.pts[k+1]],u=at??.5,cx=lx??a[0]+(b[0]-a[0])*u,cy=ly??a[1]+(b[1]-a[1])*u;
   const el=mk('g',{class:'elabel'},p),bg=mk('rect',{class:'ebg',rx:8},el),r=G.badgeR,pad=n?r*2+7:0,rows=[label,tech].filter(Boolean),texts=[];
   rows.forEach((t,i)=>texts.push(mk('text',{class:t===label?'ename':'etech',y:cy+5+(i-(rows.length-1)/2)*16},el,t)));
@@ -131,7 +154,7 @@ function mountDiagram(spec,lib){
  const lineLayer=mk('g',{},topL),dotLayer=mk('g',{},topL),labelLayer=mk('g',{},topL),order=[...new Set((spec.steps||[]).flatMap(s=>s.along||[]))].filter(k=>typeof (spec.edges[k]||'')!=='string');
  for(const k in spec.edges){const e=spec.edges[k];L[k]=link(lineLayer,e);
   if(typeof e!=='string')edgeLabel(labelLayer,L[k],e,spec.numbers&&order.includes(k)?order.indexOf(k)+1:0)}
- for(const k in spec.nodes){const n=spec.nodes[k];E[k]=card(topL,{...spec.card,...n,cx:n.x})}
+ for(const k in spec.nodes){const n=spec.nodes[k];E[k]=card(topL,{...cardSize(spec,n),cx:n.x})}
  M.els=Object.values(E);
  M.seq=(spec.steps||[]).map(s=>s.at?['h',s.at.map(id=>need(E,id,'node or group'))]
   :s.along?['m',s.along.map(id=>need(L,id,'edge')),s.dur||1]

@@ -25,7 +25,7 @@ canvas:[1300,700], card:{w:260}
 | Field | Meaning |
 |---|---|
 | `canvas` | `[width, height]` of the overview, default `[1720,900]`. Write it as two whole numbers. The page scales it to fit the window, so a smaller canvas makes everything look larger, and the PNG export is twice this size |
-| `card` | the size of every card in `nodes`: any of `w`, `h`, `scale`. Set sizes here, so all cards match |
+| `card` | the default for every card in `nodes`: any of `w`, `h`, `scale`, `layout`. A card can override each of them |
 
 Detail pages are laid out automatically on their own 1720 x 900 canvas, whatever `canvas` is.
 
@@ -59,14 +59,15 @@ nodes:{ api:{label:'API', icon:'server', x:860, y:330} }
 | `external` | `true` for a system that isn't yours: a grey card |
 | `icon` | icon name (see `examples/icons.png`); omit for a centred text-only card |
 | `x`, `y` | **centre** of the card |
+| `layout` | `'stacked'` puts a large logo above the name (default 180 x 140). Without it the icon is on the left |
 | `w`, `h` | width and height of this card only, overriding `card` (default 310 x 74) |
 | `scale` | size of the icon and label inside this card only, overriding `card` (default 1) |
 
-Leave `w`, `h` and `scale` off individual cards so they all share the size in `card`. Set them on one
-card only when the user asks for cards of different sizes.
+Cards may differ in size when it looks better: a wider card for a long name, a larger one for the hub.
 
 A card's borders are at `x ± w/2` and `y ± h/2`. A label needs a width of about
 `(94 + 10 per character) x scale` with an icon, so the default card holds about 22 characters.
+A stacked card needs about `30 + 10 per character`.
 
 ## `groups`: tinted containers
 
@@ -74,7 +75,7 @@ A card's borders are at `x ± w/2` and `y ± h/2`. A label needs a width of abou
 groups:{ jobs:{label:'background jobs', x:675, y:510, w:350, h:130, tiles:['queue','gear']} }
 ```
 
-`x`, `y` is the **top-left** corner. Two uses:
+`x`, `y` is the **top-left** corner. Four uses:
 
 - **Container around cards.** Position the cards inside it yourself, leaving the top 40 for the
   caption and equal padding on the other sides. With default cards: 20 side padding, first card centre
@@ -82,6 +83,14 @@ groups:{ jobs:{label:'background jobs', x:675, y:510, w:350, h:130, tiles:['queu
 - **Collapsed sub-system.** Give it `tiles` (icon names) and an entry with the same id in `details`.
   It then opens a detail page on click or via an `open` step. Tiles are a fixed size, laid out from
   the left 77 apart: 130 high, and 350 wide for four tiles (77 less for each tile fewer).
+
+- **Stage with named tools.** Give the tiles a name:
+  `{label:'video analysis', x:320, y:83, join:'plus', tiles:[{icon:'opencv',label:'OpenCV'}, {icon:'gemini',label:'Gemini'}]}`.
+  `join` draws a mark between them: `'plus'` for tools that work together, `'arrow'` for steps in order.
+  Without `w` and `h` the group is `40 + 130 per tile` wide and 174 high. A tile name holds about 14 characters; a larger `w` gives more room.
+- **Picture of the output.** `image:'screenshot.png'`, a path relative to the spec, or a data URI. The build puts
+  the file into the page. Default 360 x 260. The picture fills `w - 32` by `h - 62` and is cropped at the bottom or the sides
+  if its shape differs. Use a real screenshot and check that it shows nothing private.
 
 ## `boundaries`: where something ends
 
@@ -114,7 +123,7 @@ edges:{
 A card needs about `90 + 13 per character` of its longest name, so that it also fits in the wider fonts of other systems.
 A label needs about `12 + 7.5 per character`.
 
-Each `d` is an SVG path using only `M` (start), `H` (horizontal to x) and `V` (vertical to y).
+Each `d` is an SVG path using only `M` (start), `H` (horizontal to x), `V` (vertical to y) and `L` (straight to x y, for a diagonal).
 Draw it **in the direction the flow travels**: the accent line animates from the path's start to its end.
 Start and end exactly on a card or group border. The copies behind a card with a `count` stick out 7 to the
 right and the bottom: start there instead.
@@ -171,7 +180,7 @@ Without parameters the page has step buttons, for mouse and touch.
 
 `bin/check.sh diagram.js` draws the spec in headless Chrome and measures it. **Errors** (exit code 1): unknown ids and
 fields, overlaps, lines across cards, lines that end in the air, text that doesn't fit, labels that cover something.
-**Warnings**: too much to read (long labels, words that repeat each other, second lines on more than a third of the cards, over 40 words or 10 boxes), and cards and lines
+**Warnings**: too much to read (long labels, words that repeat each other, second lines on more than a third of the cards, over 50 words or 10 boxes), and cards and lines
 that no step reaches. `--strict` makes warnings fail too.
 
 A wrong id or icon name shows "Diagram spec error" on the page with the bad name and the valid ones.

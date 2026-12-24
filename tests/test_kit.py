@@ -12,6 +12,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 EXAMPLE = (KIT / "examples/web-app/diagram.js").read_text()
+PIPELINE_EXAMPLE = (KIT / "examples/ai-pipeline/diagram.js")
 FULL = (KIT / "tests/every-feature.js").read_text()  # the spec that the tests break
 
 # what is broken: (text in the spec, its replacement, the message)
@@ -19,7 +20,7 @@ BROKEN = {
     "unknown icon": ("icon:'window'", "icon:'windw'", 'error: Unknown icon "windw"'),
     "unknown node in a step": ("{at:['web']}", "{at:['wbe']}", 'error: Unknown node or group "wbe"'),
     "unknown edge kind": ("kind:'async'", "kind:'asink'", 'error: Unknown edge kind "asink"'),
-    "diagonal path": ("d:'M310 330H530'", "d:'M310 330L530 400'", 'error: Bad edge path'),
+    "curved path": ("d:'M310 330H530'", "d:'M310 330C400 330 400 330 530 330'", 'error: Bad edge path'),
     "not JavaScript": ("nodes:{", "nodes:{{", "error: the page didn't run"),
     "misspelled field": ("tech:'React'", "teck:'React'", 'error: nodes.web has an unknown field "teck"'),
     "overlapping cards": ("x:655,  y:330", "x:990,  y:330", 'error: "web" and "api" overlap'),
@@ -27,6 +28,7 @@ BROKEN = {
     "half in a boundary": ("x:500, y:160, w:1130", "x:600, y:160, w:1030", 'error: "web" is half inside boundary "cloud"'),
     "loose end": ("d:'M780 330H920'", "d:'M780 330H900'", 'error: edge "call" ends at 900 330'),
     "line across a card": ("d:'M310 330H530'", "d:'M310 330H920'", 'error: edge "request" runs across "web"'),
+    "diagonal line across a card": ("d:'M1045 374V600'", "d:'M310 300L1170 360'", 'error: edge "enqueue" runs across "web"'),
     "long card text": ("tech:'React'", "tech:'React with a very long list of libraries'", "doesn't fit on card"),
     "long line text": ("label:'sends it'", "label:'sends the whole order over'", 'error: the label of edge "call" covers'),
     "label off the canvas": ("lx:1246", "lx:1690", 'error: the label of edge "data" is partly outside'),
@@ -82,6 +84,47 @@ class Checker(unittest.TestCase):
     def test_warnings_only_count_when_strict(self):
         spec = EXAMPLE.replace("label:'email receipt'", "label:'a receipt for the order'")
         self.assertEqual((check(spec)[0], check(spec, "--strict")[0]), (0, 1))
+
+
+# One of each: stacked cards, named tiles, a picture, a diagonal line. The group sizes are left to the kit.
+PICTURE = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjMiLz4="
+PIPELINE = """const DIAGRAM={title:'Pipeline', canvas:[1300,600],
+ nodes:{a:{label:'Video',icon:'video',layout:'stacked',x:150,y:150}},
+ groups:{b:{label:'analysis',x:340,y:63,join:'plus',tiles:[{icon:'opencv',label:'OpenCV'},{icon:'gemini',label:'Gemini'}]},
+  c:{label:'web page',x:800,y:300,image:'%s'}},
+ edges:{go:'M240 150H340', show:'M640 200L800 330'},
+ steps:[{at:['a']},{along:['go']},{at:['b']},{along:['show']},{at:['c']}]};""" % PICTURE
+
+
+class PipelineStyle(unittest.TestCase):
+    def test_it_has_no_problems(self):
+        code, out = check(PIPELINE, "--strict")
+        self.assertEqual(code, 0, out)
+
+    def test_the_example_has_no_problems(self):
+        run = subprocess.run([KIT / "bin/check.sh", "--strict", PIPELINE_EXAMPLE], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_every_rule_reports_its_problem(self):
+        for old, new, message in (
+            ("label:'OpenCV'", "label:'Image segmentation model'", 'doesn\'t fit in group "b"'),
+            ("x:340,y:63,", "x:340,y:63,w:180,", 'the tiles of group "b" don\'t fit'),
+            ("label:'web page',", "label:'web page',tiles:['mail'],", 'group "c" has tiles and an image'),
+            (PICTURE, "missing.png", "Image not found"),
+            ("M640 200L800 330", "M240 180L800 330", 'edge "show" runs across "b"'),
+        ):
+            with self.subTest(message):
+                self.assertIn(old, PIPELINE)
+                code, out = check(PIPELINE.replace(old, new, 1))
+                self.assertIn(message, out)
+                self.assertEqual(code, 1)
+
+    def test_a_picture_file_is_put_into_the_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "shot.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+            spec = Path(folder) / "diagram.js"
+            spec.write_text(PIPELINE.replace(PICTURE, "shot.svg"))
+            self.assertRegex(dom(spec), r'<image [^>]*href="data:image/svg\+xml;base64,')
 
 
 class Page(unittest.TestCase):

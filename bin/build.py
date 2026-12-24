@@ -7,6 +7,9 @@
   build.py --icons -o icons.html               -> gallery of every icon in the library
 """
 import argparse
+import base64
+import json
+import mimetypes
 import re
 import sys
 from pathlib import Path
@@ -37,6 +40,22 @@ def canvas_size(spec_text):
     return DEFAULT_CANVAS
 
 
+def images(spec_text, folder):
+    """The pictures named by `image:'...'` in the spec, as {path: data URI}, so that the page stays one file."""
+    found = {}
+    for path in re.findall(r"""\bimage\s*:\s*['"]([^'"<>\n]+)['"]""", spec_text):
+        if path.startswith("data:"):
+            continue
+        file = folder / path
+        if not file.is_file():
+            sys.exit(f"error: Image not found: {file}")
+        kind = mimetypes.guess_type(file.name)[0] or ""
+        if not kind.startswith("image/"):
+            sys.exit(f"error: Not an image: {file}")
+        found[path] = f"data:{kind};base64," + base64.b64encode(file.read_bytes()).decode()
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec", nargs="?", help="diagram spec (.js file defining `const DIAGRAM = {...}`)")
@@ -57,7 +76,8 @@ def main():
         if "const DIAGRAM" not in spec.read_text():
             sys.exit(f"{spec} must define `const DIAGRAM = {{...}}` (see docs/spec.md)")
         source, out = spec.name, Path(args.out or spec.with_suffix(".html"))
-        boot = "try{mountDiagram(DIAGRAM,{icons:ICONS,glyphs:GLYPHS})}catch(e){showDiagramError(e)}"
+        pictures = json.dumps(images(spec.read_text(), spec.parent))
+        boot = f"try{{mountDiagram(DIAGRAM,{{icons:ICONS,glyphs:GLYPHS,images:{pictures}}})}}catch(e){{showDiagramError(e)}}"
         canvas = canvas_size(spec.read_text())
         scripts = [read("icons.js"), read("lint.js"), read("engine.js"), spec.read_text(), boot]
     else:

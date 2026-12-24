@@ -3,7 +3,16 @@
 What the diagrams should look and feel like. Exact colour values are in `themes/default.css` and
 component styling in `src/diagram.css`; this guide explains the intent behind them.
 
-Reference images: `examples/web-app/flow.png` (mid-flow), `overview.png` (finished) and `detail.png`.
+Reference images: `examples/web-app/flow.png` (mid-flow), `overview.png` (finished) and `detail.png`, and
+`examples/ai-pipeline/overview.png` for the pipeline style.
+
+## Two styles
+
+- **Compact** (`web-app`): icon-left cards. For services that call each other.
+- **Pipeline** (`ai-pipeline`): stacked cards with large logos, stages that name their tools, and a picture of the
+  output. For a chain of tools or models, and wherever the products are the point.
+
+In the pipeline style a stage has 2-4 tools, and there are one or two pictures at most, each of something a user really sees.
 
 ## The feel
 
@@ -68,7 +77,8 @@ neutrals and keeps the accent.
 - Main flow reads **left to right** along one row. Returns and side branches go **below**.
 - Snap to a grid you choose: equal spacing between card centres along a row, equal spacing between rows.
 - Centre the whole drawing, with the left and right margins equal and the top and bottom margins equal.
-- Lines are horizontal or vertical only, with one or two bends. If a line needs more, move a card.
+- Lines are horizontal or vertical, with one or two bends, or one straight diagonal to something off the row.
+  If a line needs more, move a card.
 - Lines never pass under a card. Lines leaving the same side of a card are at least 60 apart.
 - Cards joined by a plain arrow are 40-60 apart. A label needs more room: put it on a vertical line.
 - A boundary keeps 30 or more around what's inside it, and never cuts through a card.
@@ -87,13 +97,9 @@ looks good for its own content, using `canvas` and `card` in the spec.
 - **Keep it readable where it will be shown.** A README shows the PNG about 800 px wide, so the wider
   the canvas, the smaller the labels end up. Past roughly 2200 wide, cut cards or move detail onto a
   detail page before growing the canvas further.
-- **One size per kind of component.** Whatever size you choose, every card in the diagram is that
-  size: same width, height and scale, set once in `card`. Likewise every collapsed group is one size,
-  and gaps are equal. The size changes from diagram to diagram, never within one.
-- **Size cards to the longest label.** Pick the width that holds it with padding to spare, and give
-  every card that width.
-- **Different sizes only on request.** Give a card its own `w`, `h` or `scale` (a larger hub, say)
-  only when the user asks for it.
+- **Sizes may differ if it looks good.** Set the usual size in `card`, then change single cards where it helps:
+  wider for a long name, larger for the hub. Cards in one row keep the same height, and gaps stay equal.
+- **Every label has padding to spare.** Other systems have wider fonts.
 - **Space by proportion.** Gaps between cards are clearly smaller than the cards, and consistent.
   Margins are clearly larger than the gaps. Rows sit far enough apart that lines between them have
   visible length.
@@ -108,7 +114,8 @@ looks good for its own content, using `canvas` and `card` in the spec.
 - [ ] Finished-flow PNG (`step=end`): nothing overlaps, no line crosses a card, margins are even.
 - [ ] Sizing suits this diagram: the drawing fills the canvas without crowding it, labels are readable
       at the size it will be shown, and every label has padding.
-- [ ] All cards are the same size, and so are all collapsed groups, unless the user asked otherwise.
+- [ ] Sizes look intended: cards in a row have the same height, and a card that differs has a reason.
+- [ ] A picture of the output is sharp, not cropped badly, and shows nothing private.
 - [ ] Mid-flow PNG: visited items in colour, unvisited greyed out, only the current item in the accent.
 - [ ] Every detail-page row ends in a result pill and no label is clipped.
 - [ ] The accent appears only on flow and results. Red appears only on `failure` connections.

@@ -9,7 +9,7 @@ const DIAGRAM={
  card:{w:260,h:74},
  nodes:{
   user:{label:'User',          icon:'user',     x:190, y:127},
-  api: {label:'FastAPI server',icon:'server',   x:510, y:127},
+  api: {label:'FastAPI server',icon:'fastapi',  x:510, y:127},
   db:  {label:'PostgreSQL',    icon:'postgresql', x:830, y:127},
   mail:{label:'Email service', icon:'mail',     x:510, y:313},
  },
